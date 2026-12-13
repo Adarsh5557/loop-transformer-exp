@@ -38,4 +38,9 @@ python -m src.plot_results \
   --k-train 4 \
   --output-png results/scaling_comparison.png
 
+if [ -n "$HUB_REPO" ]; then
+  echo "=== Uploading results/ and plots to https://huggingface.co/$HUB_REPO ==="
+  python -c "from huggingface_hub import HfApi; api = HfApi(); api.create_repo('$HUB_REPO', exist_ok=True); api.upload_folder(folder_path='results', path_in_repo='results', repo_id='$HUB_REPO')"
+fi
+
 echo "Done! Check results/scaling_comparison.png and results/phase3_trained.json"
