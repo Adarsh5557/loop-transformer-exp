@@ -1,0 +1,20 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Large model checkpoints & local outputs
+checkpoints/
+results/*.png
+*.pt
+*.safetensors
+*.bin
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
