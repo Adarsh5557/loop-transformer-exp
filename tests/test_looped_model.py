@@ -137,7 +137,17 @@ def test_kv_cached_generation():
     # Verify multi-loop K=3 cached generation runs cleanly
     gen_k3 = looped.generate_looped(prompt, num_loops=3, max_new_tokens=6, eos_token_id=2)
     assert gen_k3.shape[1] >= prompt.shape[1] + 1
-    print("[PASS] KV-cached generation check (K=1 exact + K=3 multi-loop)")
+
+    # Verify left-padded batched generation matches unbatched generation
+    batch_ids = torch.tensor([[0, 0, 10, 20, 30, 40], [5, 15, 25, 35, 45, 55]])
+    batch_mask = torch.tensor([[0, 0, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1]])
+    gen_batch = looped.generate_looped(
+        batch_ids, attention_mask=batch_mask, num_loops=1, max_new_tokens=6, eos_token_id=2
+    )
+    assert torch.equal(gen_batch[0, 6:], gen_cached[0, 4:]), (
+        f"Left-padded batch mismatch: {gen_batch[0, 6:]} vs {gen_cached[0, 4:]}"
+    )
+    print("[PASS] KV-cached generation check (K=1 exact + K=3 multi-loop + left-padded batch)")
 
 
 def test_save_and_reload():

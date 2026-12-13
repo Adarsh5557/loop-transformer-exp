@@ -121,36 +121,57 @@ def evaluate_generation_accuracy(
     k: int,
     max_new_tokens: int,
     device: torch.device,
+    batch_size: int = 16,
 ) -> Dict[str, Any]:
     correct = 0
     sample_outputs = []
 
-    for idx, row in enumerate(tqdm(rows, desc=f"GSM8K Gen (K={k})", leave=False)):
-        prompt = format_gsm8k_prompt(row["question"], tokenizer=tokenizer)
-        enc = tokenizer(prompt, return_tensors="pt").to(device)
-        prompt_len = enc["input_ids"].shape[1]
+    orig_padding_side = tokenizer.padding_side
+    tokenizer.padding_side = "left"
+    try:
+        num_batches = (len(rows) + batch_size - 1) // batch_size
+        for b_idx in tqdm(range(num_batches), desc=f"GSM8K Gen (K={k})", leave=False):
+            batch_rows = rows[b_idx * batch_size : (b_idx + 1) * batch_size]
+            prompts = [
+                format_gsm8k_prompt(r["question"], tokenizer=tokenizer)
+                for r in batch_rows
+            ]
+            enc = tokenizer(
+                prompts,
+                return_tensors="pt",
+                padding=True,
+                truncation=True,
+            ).to(device)
+            prompt_len = enc["input_ids"].shape[1]
 
-        gen_ids = model.generate_looped(
-            input_ids=enc["input_ids"],
-            attention_mask=enc["attention_mask"],
-            num_loops=k,
-            max_new_tokens=max_new_tokens,
-            eos_token_id=tokenizer.eos_token_id,
-        )
-        completion = tokenizer.decode(gen_ids[0, prompt_len:], skip_special_tokens=True)
-        ok = is_correct_answer(completion, row["answer"])
-        correct += int(ok)
-
-        if idx < 5:
-            sample_outputs.append(
-                {
-                    "question": row["question"],
-                    "gold": extract_gsm8k_gold(row["answer"]),
-                    "pred": extract_predicted_answer(completion),
-                    "correct": ok,
-                    "completion_preview": completion[:300],
-                }
+            gen_ids = model.generate_looped(
+                input_ids=enc["input_ids"],
+                attention_mask=enc["attention_mask"],
+                num_loops=k,
+                max_new_tokens=max_new_tokens,
+                eos_token_id=tokenizer.eos_token_id,
             )
+
+            for i, row in enumerate(batch_rows):
+                completion = tokenizer.decode(
+                    gen_ids[i, prompt_len:], skip_special_tokens=True
+                )
+                ok = is_correct_answer(completion, row["answer"])
+                correct += int(ok)
+
+                global_idx = b_idx * batch_size + i
+                if global_idx < 5:
+                    sample_outputs.append(
+                        {
+                            "question": row["question"],
+                            "gold": extract_gsm8k_gold(row["answer"]),
+                            "pred": extract_predicted_answer(completion),
+                            "correct": ok,
+                            "completion_preview": completion[:300],
+                        }
+                    )
+    finally:
+        tokenizer.padding_side = orig_padding_side
 
     acc = correct / max(1, len(rows))
     return {
@@ -217,6 +238,7 @@ def main(args: argparse.Namespace) -> None:
                 k=k,
                 max_new_tokens=args.max_new_tokens,
                 device=device,
+                batch_size=args.eval_batch_size,
             )
             gen_results[str(k)] = res_k
             print(
@@ -254,6 +276,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-samples", type=int, default=100)
     parser.add_argument("--max-seq-len", type=int, default=512)
     parser.add_argument("--max-new-tokens", type=int, default=256)
+    parser.add_argument("--eval-batch-size", type=int, default=16)
     parser.add_argument("--skip-generation", action="store_true", help="Only compute PPL and hidden-state drift.")
     parser.add_argument("--output-json", type=str, default="results/eval.json")
     return parser.parse_args()
