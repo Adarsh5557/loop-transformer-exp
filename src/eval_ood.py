@@ -165,33 +165,36 @@ def main(args: argparse.Namespace) -> None:
     gsm8k_rows = load_gsm8k_test_rows(max_samples=args.gsm8k_max_samples)
     print(f"[OOD Eval] Loaded SVAMP ({len(svamp_rows)}) & GSM8K ({len(gsm8k_rows)}) test sets.")
 
-    # 1. Pretrained Base Qwen (K=1 reference)
-    print(f"[OOD Eval] Evaluating untouched pretrained base model: {args.base_model}")
-    base_tok = AutoTokenizer.from_pretrained(args.base_model)
-    if base_tok.pad_token_id is None:
-        base_tok.pad_token = base_tok.eos_token
-    base_raw = AutoModelForCausalLM.from_pretrained(args.base_model, dtype=dtype).to(device)
-    base_loop = LoopedCausalLM(
-        base_raw,
-        LoopConfig(base_model_name=args.base_model, prelude_layers=6, coda_layers=6, gate_type="none", use_step_embed=False),
-    ).to(device)
-    base_loop.eval()
+    # 1. Pretrained Base Qwen (K=1 reference) — optional if already measured
+    svamp_base = None
+    gsm8k_base = None
+    if not args.skip_base:
+        print(f"[OOD Eval] Evaluating untouched pretrained base model: {args.base_model}")
+        base_tok = AutoTokenizer.from_pretrained(args.base_model)
+        if base_tok.pad_token_id is None:
+            base_tok.pad_token = base_tok.eos_token
+        base_raw = AutoModelForCausalLM.from_pretrained(args.base_model, dtype=dtype).to(device)
+        base_loop = LoopedCausalLM(
+            base_raw,
+            LoopConfig(base_model_name=args.base_model, prelude_layers=6, coda_layers=6, gate_type="none", use_step_embed=False),
+        ).to(device)
+        base_loop.eval()
 
-    svamp_base = eval_benchmark(
-        base_loop, base_tok, svamp_rows, k=1, batch_size=args.batch_size,
-        max_new_tokens=args.max_new_tokens, device=device, desc="Base SVAMP (K=1)"
-    )
-    print(f"  [Base K=1] SVAMP: {svamp_base['accuracy']*100:.2f}% ({svamp_base['correct']}/{svamp_base['total']})")
+        svamp_base = eval_benchmark(
+            base_loop, base_tok, svamp_rows, k=1, batch_size=args.batch_size,
+            max_new_tokens=args.max_new_tokens, device=device, desc="Base SVAMP (K=1)"
+        )
+        print(f"  [Base K=1] SVAMP: {svamp_base['accuracy']*100:.2f}% ({svamp_base['correct']}/{svamp_base['total']})")
 
-    gsm8k_base = eval_benchmark(
-        base_loop, base_tok, gsm8k_rows, k=1, batch_size=args.batch_size,
-        max_new_tokens=args.max_new_tokens, device=device, desc="Base GSM8K (K=1)"
-    )
-    print(f"  [Base K=1] Full GSM8K: {gsm8k_base['accuracy']*100:.2f}% ({gsm8k_base['correct']}/{gsm8k_base['total']})")
+        gsm8k_base = eval_benchmark(
+            base_loop, base_tok, gsm8k_rows, k=1, batch_size=args.batch_size,
+            max_new_tokens=args.max_new_tokens, device=device, desc="Base GSM8K (K=1)"
+        )
+        print(f"  [Base K=1] Full GSM8K: {gsm8k_base['accuracy']*100:.2f}% ({gsm8k_base['correct']}/{gsm8k_base['total']})")
 
-    del base_loop, base_raw
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+        del base_loop, base_raw
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
     # 2. Uptrained Looped Qwen Checkpoint (from HF Hub or local dir)
     print(f"[OOD Eval] Loading uptrained looped checkpoint: {args.checkpoint}")
@@ -237,12 +240,14 @@ def main(args: argparse.Namespace) -> None:
         "looped_by_k": gsm8k_looped,
     }
 
-    with open(os.path.join(args.output_dir, "ood_svamp.json"), "w", encoding="utf-8") as f:
+    prefix = f"{args.output_prefix}_" if args.output_prefix else ""
+    with open(os.path.join(args.output_dir, f"{prefix}ood_svamp.json"), "w", encoding="utf-8") as f:
         json.dump(svamp_payload, f, indent=2)
-    with open(os.path.join(args.output_dir, "full_gsm8k_1319.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(args.output_dir, f"{prefix}full_gsm8k_1319.json"), "w", encoding="utf-8") as f:
         json.dump(gsm8k_payload, f, indent=2)
 
-    make_ood_plot(svamp_payload, gsm8k_payload, os.path.join(args.output_dir, "ood_comparison.png"))
+    if not args.skip_base:
+        make_ood_plot(svamp_payload, gsm8k_payload, os.path.join(args.output_dir, f"{prefix}ood_comparison.png"))
 
     if args.hub_repo:
         from huggingface_hub import HfApi
@@ -267,6 +272,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--max-new-tokens", type=int, default=256)
     p.add_argument("--output-dir", type=str, default="results")
+    p.add_argument("--output-prefix", type=str, default="")
+    p.add_argument("--skip-base", action="store_true")
     p.add_argument("--hub-repo", type=str, default="Adarshraj31415/qwen25-05b-looped-gsm8k")
     return p.parse_args()
 

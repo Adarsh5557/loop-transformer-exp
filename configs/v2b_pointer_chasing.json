@@ -1,0 +1,23 @@
+{
+  "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+  "task": "pointer_chasing",
+  "train_step_counts": [1, 2, 3, 4, 5, 6],
+  "samples_per_step": 3000,
+  "prelude_layers": 6,
+  "coda_layers": 6,
+  "gate_type": "selective",
+  "use_step_embed": true,
+  "max_steps": 16,
+  "k_train": 6,
+  "deep_supervision_weighting": "quadratic",
+  "bptt_detach_steps": 0,
+  "max_seq_len": 256,
+  "batch_size": 32,
+  "grad_accum_steps": 1,
+  "epochs": 4,
+  "lr": 5e-5,
+  "gate_lr": 5e-4,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.05,
+  "seed": 42
+}

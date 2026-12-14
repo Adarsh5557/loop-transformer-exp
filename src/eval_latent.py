@@ -16,6 +16,7 @@ from transformers import AutoTokenizer
 
 from src.data import extract_gsm8k_gold
 from src.latent_data import (
+    build_pointer_chasing_split,
     build_state_tracking_split,
     extract_latent_answer,
     format_latent_prompt,
@@ -87,10 +88,13 @@ def plot_latent_scaling(payload: Dict[str, Any], out_png: str) -> None:
     by_k = payload["results_by_k"]
     k_train = payload.get("k_train", 6)
 
-    if task == "state_tracking":
+    if task in ("state_tracking", "pointer_chasing"):
         step_keys = sorted(
             [int(s) for s in by_k[str(ks[0])]["accuracy_by_problem_steps"].keys()]
         )
+        max_train_depth = payload.get("max_train_depth", 6 if task == "pointer_chasing" else 8)
+        unit = "hops" if task == "pointer_chasing" else "steps"
+        title_prefix = "Multi-Hop Pointer Chasing" if task == "pointer_chasing" else "Latent-Only State Tracking"
         fig, axes = plt.subplots(1, 2, figsize=(13, 4.8))
 
         # Panel 1: Accuracy vs K curves per problem depth
@@ -98,14 +102,14 @@ def plot_latent_scaling(payload: Dict[str, Any], out_png: str) -> None:
         cmap = plt.get_cmap("viridis")
         for idx, s in enumerate(step_keys):
             accs = [by_k[str(k)]["accuracy_by_problem_steps"][str(s)] * 100 for k in ks]
-            ls = "--" if s > 8 else "-"
-            label = f"{s} steps" + (" (OOD)" if s > 8 else "")
+            ls = "--" if s > max_train_depth else "-"
+            label = f"{s} {unit}" + (" (OOD)" if s > max_train_depth else "")
             ax.plot(
                 ks, accs, marker="o", linestyle=ls, linewidth=2.0,
                 color=cmap(idx / max(1, len(step_keys) - 1)), label=label
             )
         ax.axvline(k_train, color="gray", linestyle=":", label=f"K_train={k_train}")
-        ax.set_title("Latent-Only State Tracking: Accuracy vs. Loop Depth K")
+        ax.set_title(f"{title_prefix}: Accuracy vs. Loop Depth K")
         ax.set_xlabel("Loop Depth K")
         ax.set_ylabel("Exact-Match Accuracy (%)")
         ax.grid(True, alpha=0.3)
@@ -123,10 +127,10 @@ def plot_latent_scaling(payload: Dict[str, Any], out_png: str) -> None:
         ax.set_xticks(range(len(ks)))
         ax.set_xticklabels([f"K={k}" for k in ks])
         ax.set_yticks(range(len(step_keys)))
-        ax.set_yticklabels([f"{s} steps" for s in step_keys])
-        ax.set_title("Accuracy Heatmap (%) — Problem Depth vs. Loop Depth K")
+        ax.set_yticklabels([f"{s} {unit}" for s in step_keys])
+        ax.set_title(f"{title_prefix} Heatmap (%) — Depth vs. Loop K")
         ax.set_xlabel("Test-Time Loop Depth K")
-        ax.set_ylabel("Sequential Problem Depth")
+        ax.set_ylabel(f"Sequential Problem Depth ({unit})")
         for r in range(len(step_keys)):
             for c in range(len(ks)):
                 val = mat[r, c]
@@ -168,6 +172,12 @@ def main(args: argparse.Namespace) -> None:
         rows = build_state_tracking_split(
             step_counts=args.eval_step_counts,
             samples_per_step=args.samples_per_step,
+            seed=args.seed + 50_000,
+        )
+    elif args.task == "pointer_chasing":
+        rows = build_pointer_chasing_split(
+            hop_counts=args.eval_step_counts,
+            samples_per_hop=args.samples_per_step,
             seed=args.seed + 50_000,
         )
     else:
@@ -227,7 +237,7 @@ def main(args: argparse.Namespace) -> None:
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Evaluate v2 Latent-Only Looped Qwen across loop depths.")
     p.add_argument("--checkpoint", type=str, required=True)
-    p.add_argument("--task", type=str, default="state_tracking", choices=["state_tracking", "gsm8k_direct"])
+    p.add_argument("--task", type=str, default="state_tracking", choices=["state_tracking", "pointer_chasing", "gsm8k_direct"])
     p.add_argument("--ks", type=int, nargs="+", default=[1, 2, 3, 4, 6, 8, 12])
     p.add_argument("--eval-step-counts", type=int, nargs="+", default=[2, 4, 6, 8, 10, 12])
     p.add_argument("--samples-per-step", type=int, default=100)

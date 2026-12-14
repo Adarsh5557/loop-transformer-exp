@@ -28,6 +28,58 @@ GSM8K_DIRECT_SYSTEM = (
     "Output ONLY the final numeric answer in the format: #### <number>"
 )
 
+POINTER_CHASING_SYSTEM = (
+    "Follow the directed pointer map in your head for the exact number of hops. "
+    "Output ONLY the single capital letter of the final node."
+)
+
+POINTER_NODES = list("ABCDEFGHIJKLMNOP")
+
+
+def generate_pointer_chasing_example(
+    num_hops: int, rng: random.Random, graph_size: int = 12
+) -> Dict[str, Any]:
+    """Generates a shuffled directed-cycle pointer-chasing problem of exact depth `num_hops`."""
+    nodes = rng.sample(POINTER_NODES, k=graph_size)
+    # Build directed cycle: nodes[0] -> nodes[1] -> ... -> nodes[graph_size-1] -> nodes[0]
+    edges = [f"{nodes[i]}->{nodes[(i + 1) % graph_size]}" for i in range(graph_size)]
+    rng.shuffle(edges)
+
+    start_idx = rng.randrange(graph_size)
+    start_node = nodes[start_idx]
+    target_node = nodes[(start_idx + num_hops) % graph_size]
+
+    question = (
+        f"Map: {', '.join(edges)}\n"
+        f"Start: {start_node}\n"
+        f"Hops: {num_hops}\n"
+        f"Final node?"
+    )
+    return {
+        "question": question,
+        "gold": target_node,
+        "num_steps": num_hops,
+    }
+
+
+def build_pointer_chasing_split(
+    hop_counts: Sequence[int],
+    samples_per_hop: int,
+    seed: int = 42,
+    graph_size: int = 12,
+) -> List[Dict[str, Any]]:
+    rng = random.Random(seed)
+    rows: List[Dict[str, Any]] = []
+    for h in hop_counts:
+        for _ in range(samples_per_hop):
+            rows.append(
+                generate_pointer_chasing_example(
+                    num_hops=h, rng=rng, graph_size=graph_size
+                )
+            )
+    rng.shuffle(rows)
+    return rows
+
 
 def generate_state_tracking_example(
     num_steps: int, rng: random.Random, mod: int = 97
@@ -74,7 +126,12 @@ def build_state_tracking_split(
 
 
 def format_latent_prompt(question: str, task: str, tokenizer=None) -> str:
-    sys_msg = LATENT_STATE_SYSTEM if task == "state_tracking" else GSM8K_DIRECT_SYSTEM
+    if task == "state_tracking":
+        sys_msg = LATENT_STATE_SYSTEM
+    elif task == "pointer_chasing":
+        sys_msg = POINTER_CHASING_SYSTEM
+    else:
+        sys_msg = GSM8K_DIRECT_SYSTEM
     if tokenizer is not None and hasattr(tokenizer, "apply_chat_template") and tokenizer.chat_template:
         messages = [
             {"role": "system", "content": sys_msg},
@@ -87,6 +144,12 @@ def format_latent_prompt(question: str, task: str, tokenizer=None) -> str:
 
 
 def extract_latent_answer(text: str, task: str) -> Optional[str]:
+    if task == "pointer_chasing":
+        m = re.search(r"\b([A-P])\b", text.strip().upper())
+        if m:
+            return m.group(1)
+        letters = re.findall(r"[A-P]", text.strip().upper())
+        return letters[0] if letters else None
     if task == "gsm8k_direct":
         m = re.search(r"####\s*\$?\s*([-+]?[\d,]+(?:\.\d+)?)", text)
         if m:
@@ -117,6 +180,12 @@ class LatentReasoningDataset(Dataset):
             raw_rows = build_state_tracking_split(
                 step_counts=step_counts,
                 samples_per_step=samples_per_step,
+                seed=seed if split == "train" else seed + 10_000,
+            )
+        elif task == "pointer_chasing":
+            raw_rows = build_pointer_chasing_split(
+                hop_counts=step_counts,
+                samples_per_hop=samples_per_step,
                 seed=seed if split == "train" else seed + 10_000,
             )
         elif task == "gsm8k_direct":

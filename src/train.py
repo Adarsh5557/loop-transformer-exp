@@ -105,6 +105,9 @@ def load_config(args: argparse.Namespace) -> Dict:
         if v is not None:
             cfg[k] = v
 
+    if getattr(args, "no_step_embed", False):
+        cfg["use_step_embed"] = False
+
     defaults = {
         "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
         "dataset_name": "openai/gsm8k",
@@ -315,6 +318,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--prelude-layers", type=int, default=None)
     parser.add_argument("--coda-layers", type=int, default=None)
     parser.add_argument("--gate-type", type=str, default=None, choices=["none", "scalar", "selective"])
+    parser.add_argument("--no-step-embed", action="store_true", help="Disable step embeddings (pure SFT control).")
     parser.add_argument("--k-train", type=int, default=None)
     parser.add_argument("--teacher-kl-weight", type=float, default=None)
     parser.add_argument("--bptt-detach-steps", type=int, default=None)

@@ -228,7 +228,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--config", type=str, default="configs/v2_latent_state.json")
     p.add_argument("--output-dir", type=str, default="checkpoints/qwen25_05b_latent_v2")
     p.add_argument("--model-name", type=str, default=None)
-    p.add_argument("--task", type=str, default=None, choices=["state_tracking", "gsm8k_direct"])
+    p.add_argument("--task", type=str, default=None, choices=["state_tracking", "pointer_chasing", "gsm8k_direct"])
     p.add_argument("--k-train", type=int, default=None)
     p.add_argument("--epochs", type=int, default=None)
     p.add_argument("--batch-size", type=int, default=None)
