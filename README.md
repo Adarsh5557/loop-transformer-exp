@@ -2,7 +2,7 @@
 
 An end-to-end empirical study converting an off-the-shelf pretrained LLM ([`Qwen/Qwen2.5-0.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct), 24 layers, 494M parameters) into a **Looped (Recursive) Transformer** with test-time latent depth scaling — evaluated against a **matched non-looped SFT control**, **out-of-distribution (OOD) math**, and **pure zero-CoT latent multi-hop reasoning**.
 
-**Total cloud GPU budget across all 5 runs:** ~**$4.25** on Hugging Face Jobs (`l4x1`, `a10g-small`, and `rtx-pro-6000`).
+**Total cloud GPU budget across all 6 runs:** ~**$4.50** on Hugging Face Jobs (`l4x1`, `a10g-small`, and `rtx-pro-6000`).
 
 ---
 
@@ -13,8 +13,8 @@ An end-to-end empirical study converting an off-the-shelf pretrained LLM ([`Qwen
 | **1. Can you naively loop a pretrained LLM zero-shot?** | **No — catastrophic collapse.** | GSM8K drops `29.0% (K=1)` → `4.0% (K=2)` → `0.0% (K=4)`; PPL blows up `1.95 → 10.63`; `‖h_t‖₂` diverges `35.1 → 60.5`. |
 | **2. Does retrofitting + uptraining beat a matched Plain SFT baseline on Full GSM8K (n=1,319)?** | **Yes (+1.97% / +26 problems).** | Pretrained Base `27.90%` → Plain SFT Control `36.77%` → **Looped Qwen `K=6`: `38.74%`** (`511/1,319`), with only `+0.33%` extra params. |
 | **3. Does looping hurt or help OOD generalization (SVAMP, n=300)?** | **Dramatically beats Plain SFT (+4.3% to +7.0%).** | Pretrained Base `55.0%` → Plain SFT Control crashes to `43.0%` (`-12.0%`) → **Looped Qwen holds `50.0% (K=1)` / `47.3% (K=6)`**. |
-| **4. Does looping unlock true latent reasoning without Chain-of-Thought (Pointer Chasing)?** | **Yes — massive latent scaling (+24% at 6 hops).** | Zero-CoT 1-token answer: **4-hop** jumps `83% (K=1)` → **`98% (K=6)`** (`+15%`); **6-hop** jumps `47% (K=1)` → **`71% (K=6)`** (`+24%`), stable through `K=12` (156 eff. layers). |
-| **5. Where does looped retrofitting hit a wall?** | **Pseudorandom modular arithmetic & unseen integer horizons.** | Chained `mod 97` arithmetic stalls at `1/97` chance (`loss ≈ ln(97)/3`); pointer chasing at unseen horizons (`8, 10` hops) scores `0%` (horizon clamping). |
+| **4. How strong is Zero-CoT Looped Qwen vs. Plain SFT & 6× bigger models (Pointer Chasing)?** | **Crushes all Zero-CoT baselines (+59.5% vs Plain SFT) and matches 3B + CoT up to 4 hops.** | Seen 1–6 hops avg: Base `0.5B` `11.3%` / Base `3B` `26.3%` / **Plain SFT `0.5B` `32.8%`** / `0.5B+CoT` `36.5%` / **`1.5B+CoT` `79.5%`** → **Looped `0.5B` (`K=6`, 1 tok): `92.3%`** (`98%` at 4 hops, `71%` at 6 hops). |
+| **5. Where does looped retrofitting hit a wall?** | **Pseudorandom modular arithmetic & unseen integer horizons.** | Chained `mod 97` arithmetic stalls at `1/97` chance (`loss ≈ ln(97)/3`); pointer chasing at unseen horizons (`8, 10` hops) scores `0%` (while `1.5B/3B + CoT` hold `81–93%`). |
 
 ---
 
@@ -126,7 +126,35 @@ We trained `Qwen2.5-0.5B-Instruct` (`K_train=6`, quadratic deep supervision, 4 e
 
 *Source files:* [`results_v2b/results/pointer_eval.json`](results_v2b/results/pointer_eval.json), [`results_v2b/train_metrics.json`](results_v2b/train_metrics.json).
 
-### 4b. Experiment v2: `mod 97` Modular State Tracking (Instructive Negative Control)
+### 4b. Head-to-Head Accuracy: Zero-CoT Looped `0.5B` vs. Plain SFT & Qwen `0.5B / 1.5B / 3B` (Zero-CoT & Explicit CoT)
+
+To measure exactly how good our Zero-CoT Looped `0.5B` model is against real alternatives, we evaluated **7 baselines** on the **exact same 600 test problems** (`seed = 50042`), including a **matched Plain Non-Looped SFT Control (`K=1`, 24L)** trained on the identical 18,000 examples for 4 epochs, plus untouched `Qwen2.5-0.5B / 1.5B / 3B-Instruct` in both Zero-CoT and Explicit CoT modes:
+
+![Head-to-Head Pointer Chasing Comparison: Zero-CoT Arena and Explicit CoT Tradeoff](assets/pointer_baselines_comparison.png)
+
+| Model & Method | Params | Avg Gen Tokens | 1-hop | 2-hop | 4-hop | 6-hop | **Seen (1–6) Avg** | 8-hop (OOD) | 10-hop (OOD) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Random Chance (12 nodes) | — | 1 | 8.3% | 8.3% | 8.3% | 8.3% | **8.3%** | 8.3% | 8.3% |
+| Base `Qwen2.5-0.5B-Instruct` (Zero-CoT) | 0.5B | 2.0 | 35% | 5% | 0% | 5% | **11.3%** | 8% | 4% |
+| Base `Qwen2.5-1.5B-Instruct` (Zero-CoT, `3×`) | 1.5B | 2.0 | 18% | 16% | 11% | 9% | **13.5%** | 7% | 11% |
+| Base `Qwen2.5-3B-Instruct` (Zero-CoT, `6×`) | 3.0B | 2.0 | 76% | 9% | 12% | 8% | **26.3%** | 7% | 11% |
+| **Matched Plain SFT `0.5B` (`K=1`, 24L, Zero-CoT)** | 0.5B | 2.0 | 100% | 11% | 10% | 10% | **32.8%** | 11% | 0% |
+| **Looped `0.5B` @ `K=1` (24L, Zero-CoT)** | 0.5B | 2.0 | 100% | 99% | 83% | 47% | **82.3%** | 0% | 0% |
+| **Looped `0.5B` @ `K=6` (84L, Zero-CoT)** | **0.5B** | **2.0** | **100%** | **100%** | **98%** | **71%** | **92.3%** | 0% | 0% |
+| Base `Qwen2.5-0.5B-Instruct` (Explicit CoT) | 0.5B | 46.6 | 48% | 29% | 34% | 35% | **36.5%** | 24% | 20% |
+| Base `Qwen2.5-1.5B-Instruct` (Explicit CoT, `3×`) | 1.5B | 47.9 | 81% | 71% | 82% | 84% | **79.5%** | 81% | 83% |
+| Base `Qwen2.5-3B-Instruct` (Explicit CoT, `6×`) | 3.0B | 49.1 | 14%\* | 92% | 96% | **98%** | **75.0%** | **86%** | **93%** |
+
+*\*On `Hops: 1`, `Qwen2.5-3B-Instruct (CoT)` frequently kept traversing past Step 1 (e.g., outputting 6 hops instead of stopping at 1); on `2–10` hops it achieves `86%–98%`.*
+
+**Three major takeaways from the head-to-head benchmark:**
+1. **Looping unlocks multi-hop grokking where Plain SFT completely fails:** On the exact same 18,000 examples and 4 epochs, Matched Plain Non-Looped SFT (`K=1`) stalled at `train loss = 0.9186` — memorizing 1-hop (`100%`) while staying at **random chance on 2/4/6 hops (`11% / 10% / 10%`)**. By contrast, recurrent weight-sharing + deep supervision (`K_train=6`) triggered a sharp Epoch 3 grokking phase transition (`loss: 1.193 → 0.863 → 0.273 → 0.074`), lifting seen-horizon accuracy by **+59.5 percentage points (`32.8% → 92.3%`)** — and crushing even 6× larger `Qwen2.5-3B` Zero-CoT (`26.3%`) by **+66.0 points**.
+2. **Beats same-size CoT (`+55.8%`) and matches `3B + CoT` up to 4 hops at `24×` fewer tokens:** With only 1 answer token (+EOS), Looped `0.5B` (`K=6`) beats `0.5B + CoT` across all seen depths (`92.3%` vs. `36.5%`), beats `1.5B + CoT` on 1–4 hops (`100%/100%/98%` vs. `81%/71%/82%`), and edges out 6× larger `3B + CoT` at 4 hops (`98%` vs. `96%`).
+3. **Clear division of labor vs. Explicit CoT:** Larger CoT models (`1.5B/3B + CoT`) spend ~48 tokens of text as external scratchpad memory, allowing them to dominate at 6 hops (`84% / 98%` vs. `71%`) and generalize seamlessly to unseen `8–10` hops (`81%–93%` vs. `0%`).
+
+*Source files:* [`results_pointer_baselines/results/pointer_baselines.json`](results_pointer_baselines/results/pointer_baselines.json), [`results_pointer_baselines/train_metrics.json`](results_pointer_baselines/train_metrics.json).
+
+### 4c. Experiment v2: `mod 97` Modular State Tracking (Instructive Negative Control)
 
 Before pointer chasing, we tested zero-CoT chained modular arithmetic (`s_i = (a_i · s_{i-1} + b_i) mod 97`, `2..8` ops, [`configs/v2_latent_state.json`](configs/v2_latent_state.json)). Across 4 epochs and `K = 1..12`, training loss plateaued at `1.580 ≈ ln(97)/3 = 1.525` and evaluation stayed at `~1.0%` (`1/97` random guessing) across all depths ([`results_v2/results/latent_eval.json`](results_v2/results/latent_eval.json)).
 
@@ -145,6 +173,7 @@ All trained checkpoints, training histories, and evaluation JSONs are publicly h
 | Plain Non-Looped SFT Control (`K=1`) | [`Adarshraj31415/qwen25-05b-sft-control-gsm8k`](https://huggingface.co/Adarshraj31415/qwen25-05b-sft-control-gsm8k) | `rtx-pro-6000` | 8.0 min | ~$0.36 |
 | v2 `mod 97` Latent Diagnostic | [`Adarshraj31415/qwen25-05b-looped-latent-v2`](https://huggingface.co/Adarshraj31415/qwen25-05b-looped-latent-v2) | `rtx-pro-6000` | 28.5 min | ~$1.30 |
 | v2b Multi-Hop Pointer Chasing (`K_train=6`) | [`Adarshraj31415/qwen25-05b-looped-pointer-v2b`](https://huggingface.co/Adarshraj31415/qwen25-05b-looped-pointer-v2b) | `rtx-pro-6000` | 13.9 min | ~$0.63 |
+| Pointer Chasing Baselines (Plain SFT + `0.5B/1.5B/3B`) | [`Adarshraj31415/qwen25-05b-pointer-baselines`](https://huggingface.co/Adarshraj31415/qwen25-05b-pointer-baselines) | `rtx-pro-6000` | 6.5 min | ~$0.30 |
 
 ---
 
@@ -188,6 +217,9 @@ print(tokenizer.decode(output_ids[0], skip_special_tokens=True))
 
 # 4. Experiment v2b: Zero-CoT Multi-Hop Pointer Chasing
 .\launch_v2b_pointer_job.ps1
+
+# 5. Head-to-head Pointer Chasing baselines (Plain SFT K=1 + Qwen 0.5B/1.5B/3B Zero-CoT & CoT)
+.\launch_pointer_baselines.ps1
 ```
 
 ### Repository Structure

@@ -1,0 +1,484 @@
+{
+  "task": "pointer_chasing",
+  "seed": 50042,
+  "eval_step_counts": [
+    1,
+    2,
+    4,
+    6,
+    8,
+    10
+  ],
+  "samples_per_step": 100,
+  "results": {
+    "plain_sft_0.5b_k1_zerocot": {
+      "model": "checkpoints/pointer_sft_control",
+      "mode": "Zero-CoT",
+      "correct": 142,
+      "total": 600,
+      "overall_accuracy": 0.2367,
+      "seen_1_to_6_accuracy": 0.3275,
+      "avg_gen_tokens": 2.0,
+      "accuracy_by_hops": {
+        "1": 1.0,
+        "2": 0.11,
+        "4": 0.1,
+        "6": 0.1,
+        "8": 0.11,
+        "10": 0.0
+      },
+      "samples": [
+        {
+          "hops": 8,
+          "gold": "F",
+          "pred": "B",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "B"
+        },
+        {
+          "hops": 4,
+          "gold": "I",
+          "pred": "L",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "L"
+        },
+        {
+          "hops": 2,
+          "gold": "G",
+          "pred": "E",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "E"
+        },
+        {
+          "hops": 1,
+          "gold": "A",
+          "pred": "A",
+          "correct": true,
+          "gen_tokens": 2,
+          "completion": "A"
+        },
+        {
+          "hops": 6,
+          "gold": "B",
+          "pred": "I",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "I"
+        },
+        {
+          "hops": 10,
+          "gold": "N",
+          "pred": "P",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "P"
+        }
+      ]
+    },
+    "qwen2_5_0_5b_instruct_zerocot": {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "mode": "Zero-CoT",
+      "correct": 57,
+      "total": 600,
+      "overall_accuracy": 0.095,
+      "seen_1_to_6_accuracy": 0.1125,
+      "avg_gen_tokens": 2.0,
+      "accuracy_by_hops": {
+        "1": 0.35,
+        "2": 0.05,
+        "4": 0.0,
+        "6": 0.05,
+        "8": 0.08,
+        "10": 0.04
+      },
+      "samples": [
+        {
+          "hops": 8,
+          "gold": "F",
+          "pred": "O",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "O"
+        },
+        {
+          "hops": 4,
+          "gold": "I",
+          "pred": "O",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "O"
+        },
+        {
+          "hops": 2,
+          "gold": "G",
+          "pred": "O",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "O"
+        },
+        {
+          "hops": 1,
+          "gold": "A",
+          "pred": "A",
+          "correct": true,
+          "gen_tokens": 2,
+          "completion": "A"
+        },
+        {
+          "hops": 6,
+          "gold": "B",
+          "pred": "O",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "O"
+        },
+        {
+          "hops": 10,
+          "gold": "N",
+          "pred": "O",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "O"
+        }
+      ]
+    },
+    "qwen2_5_0_5b_instruct_cot": {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "mode": "CoT",
+      "correct": 190,
+      "total": 600,
+      "overall_accuracy": 0.3167,
+      "seen_1_to_6_accuracy": 0.365,
+      "avg_gen_tokens": 46.6,
+      "accuracy_by_hops": {
+        "1": 0.48,
+        "2": 0.29,
+        "4": 0.34,
+        "6": 0.35,
+        "8": 0.24,
+        "10": 0.2
+      },
+      "samples": [
+        {
+          "hops": 8,
+          "gold": "F",
+          "pred": "O",
+          "correct": false,
+          "gen_tokens": 69,
+          "completion": "Step 1: G -> E\nStep 2: E -> F\nStep 3: F -> I\nStep 4: I -> C\nStep 5: C -> E\nStep 6: E -> G\nStep 7: G -> O\nStep 8: O -> M\nFinal answer: O"
+        },
+        {
+          "hops": 4,
+          "gold": "I",
+          "pred": "O",
+          "correct": false,
+          "gen_tokens": 53,
+          "completion": "Step 1: E -> C\nStep 2: C -> J\nStep 3: J -> M\nStep 4: M -> I\nStep 5: I -> O\nStep 6: O -> N\nFinal answer: O"
+        },
+        {
+          "hops": 2,
+          "gold": "G",
+          "pred": "E",
+          "correct": false,
+          "gen_tokens": 21,
+          "completion": "Step 1: B -> C\nStep 2: C -> E\n\nFinal answer: E"
+        },
+        {
+          "hops": 1,
+          "gold": "A",
+          "pred": "A",
+          "correct": true,
+          "gen_tokens": 13,
+          "completion": "Step 1: N -> A\nFinal answer: A"
+        },
+        {
+          "hops": 6,
+          "gold": "B",
+          "pred": "B",
+          "correct": true,
+          "gen_tokens": 53,
+          "completion": "Step 1: M -> A\nStep 2: A -> O\nStep 3: O -> J\nStep 4: J -> C\nStep 5: C -> G\nStep 6: G -> B\n\nFinal answer: B"
+        },
+        {
+          "hops": 10,
+          "gold": "N",
+          "pred": "A",
+          "correct": false,
+          "gen_tokens": 86,
+          "completion": "Step 1: D -> O\nStep 2: O -> N\nStep 3: N -> B\nStep 4: B -> D\nStep 5: D -> P\nStep 6: P -> H\nStep 7: H -> I\nStep 8: I -> C\nStep 9: C -> L\nStep 10: L -> A\nFinal answer: A"
+        }
+      ]
+    },
+    "qwen2_5_1_5b_instruct_zerocot": {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "mode": "Zero-CoT",
+      "correct": 72,
+      "total": 600,
+      "overall_accuracy": 0.12,
+      "seen_1_to_6_accuracy": 0.135,
+      "avg_gen_tokens": 2.0,
+      "accuracy_by_hops": {
+        "1": 0.18,
+        "2": 0.16,
+        "4": 0.11,
+        "6": 0.09,
+        "8": 0.07,
+        "10": 0.11
+      },
+      "samples": [
+        {
+          "hops": 8,
+          "gold": "F",
+          "pred": "A",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "A"
+        },
+        {
+          "hops": 4,
+          "gold": "I",
+          "pred": "I",
+          "correct": true,
+          "gen_tokens": 2,
+          "completion": "I"
+        },
+        {
+          "hops": 2,
+          "gold": "G",
+          "pred": "A",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "A"
+        },
+        {
+          "hops": 1,
+          "gold": "A",
+          "pred": "L",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "L"
+        },
+        {
+          "hops": 6,
+          "gold": "B",
+          "pred": "J",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "J"
+        },
+        {
+          "hops": 10,
+          "gold": "N",
+          "pred": "I",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "I"
+        }
+      ]
+    },
+    "qwen2_5_1_5b_instruct_cot": {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "mode": "CoT",
+      "correct": 482,
+      "total": 600,
+      "overall_accuracy": 0.8033,
+      "seen_1_to_6_accuracy": 0.795,
+      "avg_gen_tokens": 47.9,
+      "accuracy_by_hops": {
+        "1": 0.81,
+        "2": 0.71,
+        "4": 0.82,
+        "6": 0.84,
+        "8": 0.81,
+        "10": 0.83
+      },
+      "samples": [
+        {
+          "hops": 8,
+          "gold": "F",
+          "pred": "F",
+          "correct": true,
+          "gen_tokens": 69,
+          "completion": "Step 1: G -> O\nStep 2: O -> M\nStep 3: M -> H\nStep 4: H -> N\nStep 5: N -> B\nStep 6: B -> A\nStep 7: A -> D\nStep 8: D -> F\n\nFinal answer: F"
+        },
+        {
+          "hops": 4,
+          "gold": "I",
+          "pred": "I",
+          "correct": true,
+          "gen_tokens": 37,
+          "completion": "Step 1: E -> C\nStep 2: C -> J\nStep 3: J -> M\nStep 4: M -> I\n\nFinal answer: I"
+        },
+        {
+          "hops": 2,
+          "gold": "G",
+          "pred": "D",
+          "correct": false,
+          "gen_tokens": 28,
+          "completion": "Step 1: Start at B.\nStep 2: Move to D (since B is connected to D).\nFinal answer: D"
+        },
+        {
+          "hops": 1,
+          "gold": "A",
+          "pred": "A",
+          "correct": true,
+          "gen_tokens": 13,
+          "completion": "Step 1: N -> A\n\nFinal answer: A"
+        },
+        {
+          "hops": 6,
+          "gold": "B",
+          "pred": "B",
+          "correct": true,
+          "gen_tokens": 53,
+          "completion": "Step 1: M -> A\nStep 2: A -> O\nStep 3: O -> J\nStep 4: J -> C\nStep 5: C -> G\nStep 6: G -> B\n\nFinal answer: B"
+        },
+        {
+          "hops": 10,
+          "gold": "N",
+          "pred": "N",
+          "correct": true,
+          "gen_tokens": 86,
+          "completion": "Step 1: D -> P\nStep 2: P -> H\nStep 3: H -> I\nStep 4: I -> C\nStep 5: C -> L\nStep 6: L -> A\nStep 7: A -> J\nStep 8: J -> G\nStep 9: G -> O\nStep 10: O -> N\n\nFinal answer: N"
+        }
+      ]
+    },
+    "qwen2_5_3b_instruct_zerocot": {
+      "model": "Qwen/Qwen2.5-3B-Instruct",
+      "mode": "Zero-CoT",
+      "correct": 123,
+      "total": 600,
+      "overall_accuracy": 0.205,
+      "seen_1_to_6_accuracy": 0.2625,
+      "avg_gen_tokens": 2.0,
+      "accuracy_by_hops": {
+        "1": 0.76,
+        "2": 0.09,
+        "4": 0.12,
+        "6": 0.08,
+        "8": 0.07,
+        "10": 0.11
+      },
+      "samples": [
+        {
+          "hops": 8,
+          "gold": "F",
+          "pred": "A",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "A"
+        },
+        {
+          "hops": 4,
+          "gold": "I",
+          "pred": "K",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "K"
+        },
+        {
+          "hops": 2,
+          "gold": "G",
+          "pred": "L",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "L"
+        },
+        {
+          "hops": 1,
+          "gold": "A",
+          "pred": "A",
+          "correct": true,
+          "gen_tokens": 2,
+          "completion": "A"
+        },
+        {
+          "hops": 6,
+          "gold": "B",
+          "pred": "B",
+          "correct": true,
+          "gen_tokens": 2,
+          "completion": "B"
+        },
+        {
+          "hops": 10,
+          "gold": "N",
+          "pred": "H",
+          "correct": false,
+          "gen_tokens": 2,
+          "completion": "H"
+        }
+      ]
+    },
+    "qwen2_5_3b_instruct_cot": {
+      "model": "Qwen/Qwen2.5-3B-Instruct",
+      "mode": "CoT",
+      "correct": 479,
+      "total": 600,
+      "overall_accuracy": 0.7983,
+      "seen_1_to_6_accuracy": 0.75,
+      "avg_gen_tokens": 49.1,
+      "accuracy_by_hops": {
+        "1": 0.14,
+        "2": 0.92,
+        "4": 0.96,
+        "6": 0.98,
+        "8": 0.86,
+        "10": 0.93
+      },
+      "samples": [
+        {
+          "hops": 8,
+          "gold": "F",
+          "pred": "F",
+          "correct": true,
+          "gen_tokens": 69,
+          "completion": "Step 1: G -> O\nStep 2: O -> M\nStep 3: M -> H\nStep 4: H -> N\nStep 5: N -> B\nStep 6: B -> A\nStep 7: A -> D\nStep 8: D -> F\n\nFinal answer: F"
+        },
+        {
+          "hops": 4,
+          "gold": "I",
+          "pred": "I",
+          "correct": true,
+          "gen_tokens": 37,
+          "completion": "Step 1: E -> C\nStep 2: C -> J\nStep 3: J -> M\nStep 4: M -> I\nFinal answer: I"
+        },
+        {
+          "hops": 2,
+          "gold": "G",
+          "pred": "B",
+          "correct": false,
+          "gen_tokens": 21,
+          "completion": "Step 1: B -> A\nStep 2: A -> B\n\nFinal answer: B"
+        },
+        {
+          "hops": 1,
+          "gold": "A",
+          "pred": "H",
+          "correct": false,
+          "gen_tokens": 53,
+          "completion": "Step 1: N -> A\nStep 2: A -> L\nStep 3: L -> M\nStep 4: M -> I\nStep 5: I -> G\nStep 6: G -> H\n\nFinal answer: H"
+        },
+        {
+          "hops": 6,
+          "gold": "B",
+          "pred": "B",
+          "correct": true,
+          "gen_tokens": 53,
+          "completion": "Step 1: M -> A\nStep 2: A -> O\nStep 3: O -> J\nStep 4: J -> C\nStep 5: C -> G\nStep 6: G -> B\n\nFinal answer: B"
+        },
+        {
+          "hops": 10,
+          "gold": "N",
+          "pred": "N",
+          "correct": true,
+          "gen_tokens": 86,
+          "completion": "Step 1: D -> P\nStep 2: P -> H\nStep 3: H -> I\nStep 4: I -> C\nStep 5: C -> L\nStep 6: L -> A\nStep 7: A -> J\nStep 8: J -> G\nStep 9: G -> O\nStep 10: O -> N\n\nFinal answer: N"
+        }
+      ]
+    }
+  }
+}
