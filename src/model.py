@@ -484,16 +484,25 @@ class LoopedCausalLM(nn.Module):
         torch_dtype: Optional[torch.dtype] = None,
         device_map: Optional[Any] = None,
     ) -> "LoopedCausalLM":
-        with open(os.path.join(load_dir, "loop_config.json"), "r", encoding="utf-8") as f:
+        if os.path.isdir(load_dir):
+            cfg_path = os.path.join(load_dir, "loop_config.json")
+            modules_path = os.path.join(load_dir, "loop_modules.pt")
+        else:
+            from huggingface_hub import hf_hub_download
+
+            cfg_path = hf_hub_download(repo_id=load_dir, filename="loop_config.json")
+            modules_path = hf_hub_download(repo_id=load_dir, filename="loop_modules.pt")
+
+        with open(cfg_path, "r", encoding="utf-8") as f:
             loop_config = LoopConfig.from_dict(json.load(f))
         base_model = AutoModelForCausalLM.from_pretrained(
             load_dir,
-            torch_dtype=torch_dtype,
+            dtype=torch_dtype,
             device_map=device_map,
         )
         model = cls(base_model, loop_config)
         loop_state = torch.load(
-            os.path.join(load_dir, "loop_modules.pt"),
+            modules_path,
             map_location=next(base_model.parameters()).device,
             weights_only=True,
         )
