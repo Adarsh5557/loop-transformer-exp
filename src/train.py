@@ -51,15 +51,16 @@ def compute_teacher_kl(
     labels: torch.Tensor,
 ) -> torch.Tensor:
     """Computes token-level KL(teacher || student) over non-masked answer tokens."""
-    s_logits = student_logits[:, :-1, :].float()
-    t_logits = teacher_logits[:, :-1, :].float()
-    mask = (labels[:, 1:] != -100)
-
+    mask = labels[:, 1:] != -100
     if mask.sum() == 0:
         return torch.tensor(0.0, device=student_logits.device)
 
-    s_log_probs = F.log_softmax(s_logits[mask], dim=-1)
-    t_probs = F.softmax(t_logits[mask], dim=-1)
+    # Index with mask BEFORE casting to float32 to avoid allocating full (B, T, V) fp32 tensors
+    s_logits = student_logits[:, :-1, :][mask].float()
+    t_logits = teacher_logits[:, :-1, :][mask].float()
+
+    s_log_probs = F.log_softmax(s_logits, dim=-1)
+    t_probs = F.softmax(t_logits, dim=-1)
     return F.kl_div(s_log_probs, t_probs, reduction="batchmean")
 
 
