@@ -74,10 +74,12 @@ def load_config(args: argparse.Namespace) -> Dict:
     for k, v in defaults.items():
         cfg.setdefault(k, v)
 
-    for key in ["model_name", "task", "k_train", "epochs", "batch_size", "grad_accum_steps", "lr", "gate_lr"]:
+    for key in ["model_name", "task", "k_train", "epochs", "batch_size", "grad_accum_steps", "lr", "gate_lr", "gate_type"]:
         val = getattr(args, key, None)
         if val is not None:
             cfg[key] = val
+    if getattr(args, "no_step_embed", False):
+        cfg["use_step_embed"] = False
     return cfg
 
 
@@ -135,11 +137,11 @@ def train_latent(args: argparse.Namespace) -> None:
     backbone_params = [p for p in model.parameters() if p.requires_grad and id(p) not in new_param_ids]
     new_params = [p for p in model.parameters() if p.requires_grad and id(p) in new_param_ids]
 
+    param_groups = [{"params": backbone_params, "lr": cfg["lr"]}]
+    if new_params:
+        param_groups.append({"params": new_params, "lr": cfg["gate_lr"]})
     optimizer = torch.optim.AdamW(
-        [
-            {"params": backbone_params, "lr": cfg["lr"]},
-            {"params": new_params, "lr": cfg["gate_lr"]},
-        ],
+        param_groups,
         weight_decay=cfg["weight_decay"],
     )
 
@@ -235,6 +237,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--grad-accum-steps", type=int, default=None)
     p.add_argument("--lr", type=float, default=None)
     p.add_argument("--gate-lr", type=float, default=None)
+    p.add_argument("--gate-type", type=str, default=None, choices=["none", "scalar", "selective"])
+    p.add_argument("--no-step-embed", action="store_true")
     p.add_argument("--hub-repo", type=str, default=None)
     return p.parse_args()
 
