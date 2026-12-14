@@ -1,0 +1,21 @@
+{
+  "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+  "task": "gsm8k_direct",
+  "prelude_layers": 6,
+  "coda_layers": 6,
+  "gate_type": "selective",
+  "use_step_embed": true,
+  "max_steps": 16,
+  "k_train": 6,
+  "deep_supervision_weighting": "quadratic",
+  "bptt_detach_steps": 0,
+  "max_seq_len": 384,
+  "batch_size": 4,
+  "grad_accum_steps": 8,
+  "epochs": 5,
+  "lr": 3e-5,
+  "gate_lr": 3e-4,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.05,
+  "seed": 42
+}
