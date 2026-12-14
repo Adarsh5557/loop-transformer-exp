@@ -1,0 +1,71 @@
+{
+  "config": {
+    "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+    "dataset_name": "openai/gsm8k",
+    "dataset_config": "main",
+    "prelude_layers": 6,
+    "coda_layers": 6,
+    "gate_type": "selective",
+    "use_step_embed": true,
+    "max_steps": 16,
+    "k_train": 4,
+    "k_eval": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      8
+    ],
+    "deep_supervision_weighting": "linear",
+    "teacher_kl_weight": 0.1,
+    "bptt_detach_steps": 0,
+    "max_seq_len": 512,
+    "batch_size": 2,
+    "grad_accum_steps": 16,
+    "epochs": 3,
+    "lr": 3e-05,
+    "gate_lr": 0.0003,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.05,
+    "eval_max_samples": 200,
+    "max_new_tokens": 256,
+    "seed": 42,
+    "max_train_samples": null
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "avg_loss": 0.486469208322922,
+      "per_step_ce": [
+        0.4621516047297297,
+        0.4596290578170993,
+        0.47650683828940327,
+        0.48959204408616536
+      ],
+      "elapsed_sec": 1222.3
+    },
+    {
+      "epoch": 2,
+      "avg_loss": 0.330319092930727,
+      "per_step_ce": [
+        0.3597111915055526,
+        0.31626856566304856,
+        0.3157240347266357,
+        0.31590526193930624
+      ],
+      "elapsed_sec": 2444.3
+    },
+    {
+      "epoch": 3,
+      "avg_loss": 0.2719986444523078,
+      "per_step_ce": [
+        0.31748211508228524,
+        0.25674747980499063,
+        0.25459339773715545,
+        0.2546395865040474
+      ],
+      "elapsed_sec": 3664.9
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "checkpoint": "checkpoints/pointer_v2b",
+  "task": "pointer_chasing",
+  "k_train": 6,
+  "ks": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8,
+    12
+  ],
+  "num_samples": 600,
+  "results_by_k": {
+    "1": {
+      "k": 1,
+      "correct": 329,
+      "total": 600,
+      "accuracy": 0.5483,
+      "accuracy_by_problem_steps": {
+        "1": 1.0,
+        "2": 0.99,
+        "4": 0.83,
+        "6": 0.47,
+        "8": 0.0,
+        "10": 0.0
+      }
+    },
+    "2": {
+      "k": 2,
+      "correct": 364,
+      "total": 600,
+      "accuracy": 0.6067,
+      "accuracy_by_problem_steps": {
+        "1": 1.0,
+        "2": 1.0,
+        "4": 0.97,
+        "6": 0.67,
+        "8": 0.0,
+        "10": 0.0
+      }
+    },
+    "3": {
+      "k": 3,
+      "correct": 363,
+      "total": 600,
+      "accuracy": 0.605,
+      "accuracy_by_problem_steps": {
+        "1": 1.0,
+        "2": 1.0,
+        "4": 0.96,
+        "6": 0.67,
+        "8": 0.0,
+        "10": 0.0
+      }
+    },
+    "4": {
+      "k": 4,
+      "correct": 364,
+      "total": 600,
+      "accuracy": 0.6067,
+      "accuracy_by_problem_steps": {
+        "1": 1.0,
+        "2": 1.0,
+        "4": 0.96,
+        "6": 0.68,
+        "8": 0.0,
+        "10": 0.0
+      }
+    },
+    "6": {
+      "k": 6,
+      "correct": 369,
+      "total": 600,
+      "accuracy": 0.615,
+      "accuracy_by_problem_steps": {
+        "1": 1.0,
+        "2": 1.0,
+        "4": 0.98,
+        "6": 0.71,
+        "8": 0.0,
+        "10": 0.0
+      }
+    },
+    "8": {
+      "k": 8,
+      "correct": 369,
+      "total": 600,
+      "accuracy": 0.615,
+      "accuracy_by_problem_steps": {
+        "1": 1.0,
+        "2": 1.0,
+        "4": 0.98,
+        "6": 0.71,
+        "8": 0.0,
+        "10": 0.0
+      }
+    },
+    "12": {
+      "k": 12,
+      "correct": 366,
+      "total": 600,
+      "accuracy": 0.61,
+      "accuracy_by_problem_steps": {
+        "1": 1.0,
+        "2": 1.0,
+        "4": 0.96,
+        "6": 0.7,
+        "8": 0.0,
+        "10": 0.0
+      }
+    }
+  }
+}

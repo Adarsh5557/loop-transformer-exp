@@ -1,0 +1,222 @@
+{
+  "source": "Qwen/Qwen2.5-0.5B-Instruct (zero-shot, gate=none)",
+  "num_samples": 100,
+  "ks": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "loss_by_k": {
+    "1": 0.6694,
+    "2": 1.2087,
+    "3": 1.8206,
+    "4": 2.3641
+  },
+  "ppl_by_k": {
+    "1": 1.953,
+    "2": 3.3491,
+    "3": 6.1754,
+    "4": 10.6343
+  },
+  "diagnostics": [
+    {
+      "step": 1,
+      "l2_norm": 35.0675,
+      "cos_sim_to_h0": 0.5595,
+      "cos_sim_to_prev": 0.5595
+    },
+    {
+      "step": 2,
+      "l2_norm": 43.2837,
+      "cos_sim_to_h0": 0.5963,
+      "cos_sim_to_prev": 0.8622
+    },
+    {
+      "step": 3,
+      "l2_norm": 52.0209,
+      "cos_sim_to_h0": 0.5886,
+      "cos_sim_to_prev": 0.9751
+    },
+    {
+      "step": 4,
+      "l2_norm": 60.5256,
+      "cos_sim_to_h0": 0.5732,
+      "cos_sim_to_prev": 0.9908
+    }
+  ],
+  "generation_by_k": {
+    "1": {
+      "k": 1,
+      "correct": 29,
+      "total": 100,
+      "accuracy": 0.29,
+      "samples": [
+        {
+          "question": "Janet\u2019s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?",
+          "gold": "18",
+          "pred": "4",
+          "correct": false,
+          "completion_preview": "To determine how much Janet makes at the farmers' market every day, we need to follow these steps:\n\n1. Calculate the total number of eggs laid by the ducks in a day.\n2. Subtract the number of eggs she eats for breakfast and the number of eggs she bakes.\n3. Determine how many eggs she sells at the fa"
+        },
+        {
+          "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take?",
+          "gold": "3",
+          "pred": "3",
+          "correct": true,
+          "completion_preview": "To determine the total number of bolts needed for the robe, we need to calculate the amount of blue and white fiber required and then sum them up.\n\n1. **Blue Fiber:**\n   - The robe requires 2 bolts of blue fiber.\n\n2. **White Fiber:**\n   - The robe requires half the amount of white fiber that the blu"
+        },
+        {
+          "question": "Josh decides to try flipping a house.  He buys a house for $80,000 and then puts in $50,000 in repairs.  This increased the value of the house by 150%.  How much profit did he make?",
+          "gold": "70000",
+          "pred": "8000",
+          "correct": false,
+          "completion_preview": "To determine Josh's profit, we need to follow these steps:\n\n1. **Calculate the total cost of the house:**\n   Josh buys the house for $80,000.\n\n2. **Calculate the total value of the house after repairs:**\n   The repairs increase the value of the house by 150%. This means the value of the house is 150"
+        },
+        {
+          "question": "James decides to run 3 sprints 3 times a week.  He runs 60 meters each sprint.  How many total meters does he run a week?",
+          "gold": "540",
+          "pred": "180",
+          "correct": false,
+          "completion_preview": "To determine the total number of meters James runs in a week, we need to follow these steps:\n\n1. Calculate the distance James runs in one sprint.\n2. Multiply the distance of one sprint by the number of sprints he runs in a week.\n\nFirst, we know that James runs 60 meters in each sprint. He runs 3 spr"
+        },
+        {
+          "question": "Every day, Wendi feeds each of her chickens three cups of mixed chicken feed, containing seeds, mealworms and vegetables to help keep them healthy.  She gives the chickens their feed in three separate meals. In the morning, she gives her flock of chickens 15 cups of feed.  In the afternoon, she gives her chickens another 25 cups of feed.  How many cups of feed does she need to give her chickens in the final meal of the day if the size of Wendi's flock is 20 chickens?",
+          "gold": "20",
+          "pred": "2",
+          "correct": false,
+          "completion_preview": "To determine how many cups of feed Wendi needs for the final meal of the day, we need to follow these steps:\n\n1. Calculate the total amount of feed Wendi gives to her chickens in the morning.\n2. Calculate the total amount of feed Wendi gives to her chickens in the afternoon.\n3. Add the amounts from "
+        }
+      ]
+    },
+    "2": {
+      "k": 2,
+      "correct": 4,
+      "total": 100,
+      "accuracy": 0.04,
+      "samples": [
+        {
+          "question": "Janet\u2019s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?",
+          "gold": "18",
+          "pred": "24",
+          "correct": false,
+          "completion_preview": "### Step-by-Step Solution\n\n1. **Calculate the daily earnings from the eggs:**\n   - Janet's ducks lay 16 eggs per day.\n   - She sells the eggs at $2 per fresh duck egg.\n   - Therefore, she earns $2 per fresh duck egg.\n\n2. **Calculate the daily earnings from the eggs:**\n   - Janet's daily earnings are"
+        },
+        {
+          "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take?",
+          "gold": "3",
+          "pred": "2",
+          "correct": false,
+          "completion_preview": "The total number of bolts of blue fiber is 2."
+        },
+        {
+          "question": "Josh decides to try flipping a house.  He buys a house for $80,000 and then puts in $50,000 in repairs.  This increased the value of the house by 150%.  How much profit did he make?",
+          "gold": "70000",
+          "pred": "8",
+          "correct": false,
+          "completion_preview": "To determine the profit made by Josh, we need to follow these steps:\n\n1. **Calculate the total cost of the house:**\n   - The house is worth $80,000.\n   - Josh puts in $50,000 in repairs.\n\n2. **Determine the total cost of the house:**\n   - Total cost of the house: $80,000\n\n3. **Calculate the total co"
+        },
+        {
+          "question": "James decides to run 3 sprints 3 times a week.  He runs 60 meters each sprint.  How many total meters does he run a week?",
+          "gold": "540",
+          "pred": "60",
+          "correct": false,
+          "completion_preview": "James runs 3 sprints each week. Each sprint is 60 meters. Therefore, he runs 3 sprints x 60 meters each sprint. \n\nSo, he runs 3 x 60 = 60 meters."
+        },
+        {
+          "question": "Every day, Wendi feeds each of her chickens three cups of mixed chicken feed, containing seeds, mealworms and vegetables to help keep them healthy.  She gives the chickens their feed in three separate meals. In the morning, she gives her flock of chickens 15 cups of feed.  In the afternoon, she gives her chickens another 25 cups of feed.  How many cups of feed does she need to give her chickens in the final meal of the day if the size of Wendi's flock is 20 chickens?",
+          "gold": "20",
+          "pred": "",
+          "correct": false,
+          "completion_preview": "Wendi's flock of chickens is 20 chickens. Each day, she gives each chicken 15 cups of feed. Therefore, she needs to feed 20 chickens in the morning and 20 chickens in the afternoon. \n\nSo, the total amount of feed needed for the 20 chickens is:\n\n- 15 cups of feed for the morning\n- 20 cups of feed for"
+        }
+      ]
+    },
+    "3": {
+      "k": 3,
+      "correct": 2,
+      "total": 100,
+      "accuracy": 0.02,
+      "samples": [
+        {
+          "question": "Janet\u2019s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?",
+          "gold": "18",
+          "pred": "2",
+          "correct": false,
+          "completion_preview": "### Step  1: Calculate the total amount of money she makes from the farmers' market. \n\n### Step  1: Calculate the total amount of money she makes from the farmers' market. \n\n### Step  2: Calculate the total amount of money she makes from the farmers' market. \n\n### Step  2: Calculate the total amount"
+        },
+        {
+          "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take?",
+          "gold": "3",
+          "pred": "3",
+          "correct": true,
+          "completion_preview": "### Step  1: Calculate the total amount of blue fiber in the 200 bolts of blue fiber.\n\n### Step  1: Calculate the total amount of blue fiber in the 200 bolts of blue fiber.\n\n### Step  2: Calculate the total amount of blue fiber in the 200 bolts of blue fiber.\n\n### Step  2: Calculate the total amount"
+        },
+        {
+          "question": "Josh decides to try flipping a house.  He buys a house for $80,000 and then puts in $50,000 in repairs.  This increased the value of the house by 150%.  How much profit did he make?",
+          "gold": "70000",
+          "pred": "2",
+          "correct": false,
+          "completion_preview": "### Step  1: Calculate the value of the house, and the value of the house.  \n### Step  1:  \n### Step  2:  \n### Step  2:  \n### Step  2:  \n### Step  2:  \n### Step  2:  \n### Step  2:  \n### Step  2:  \n### Step  2:  \n### Step  2:  \n### Step  2:  \n### Step  2:  \n### Step  2:  \n### Step  2:  \n### Step  2: "
+        },
+        {
+          "question": "James decides to run 3 sprints 3 times a week.  He runs 60 meters each sprint.  How many total meters does he run a week?",
+          "gold": "540",
+          "pred": "1",
+          "correct": false,
+          "completion_preview": "### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### Step  1: \n### St"
+        },
+        {
+          "question": "Every day, Wendi feeds each of her chickens three cups of mixed chicken feed, containing seeds, mealworms and vegetables to help keep them healthy.  She gives the chickens their feed in three separate meals. In the morning, she gives her flock of chickens 15 cups of feed.  In the afternoon, she gives her chickens another 25 cups of feed.  How many cups of feed does she need to give her chickens in the final meal of the day if the size of Wendi's flock is 20 chickens?",
+          "gold": "20",
+          "pred": "2000000000000000046186182605395743097859676449703398550861129156309684379358915377731523593735901522221564770876517148393198380226271747013752059433307380371424062862893271297517933339607040",
+          "correct": false,
+          "completion_preview": "### Step  1: \nWendy's flock of chickens are 20. \n\n### Step  2: \nWendy's flock of 20 chickens are 2000. \n\n### Step  3: \nWendy's flock of 2000 chickens are 20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    "4": {
+      "k": 4,
+      "correct": 0,
+      "total": 100,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "question": "Janet\u2019s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?",
+          "gold": "18",
+          "pred": "1.1",
+          "correct": false,
+          "completion_preview": "### 1. **Total cost of the eggs, and the cost of the eggs.**\n\n### 1.1\n\n### 1.1.1\n\n### 1.1.1.1\n\n### 1.1.1.1.1\n\n### 1.1.1.1.1.1\n\n### 1.1.1.1.1.1.1\n\n### 1.1.1.1.1.1.1.1\n\n### 1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1"
+        },
+        {
+          "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take?",
+          "gold": "3",
+          "pred": "9999999999999999210968330832147026575540427693752222372866517696718412616639336002780474141705354144110364081118142324010404785714541315284281257752757291623642503417072967859774120474650369161140553335192009630674782085554695972153397552576515276800",
+          "correct": false,
+          "completion_preview": "### 1. 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "question": "Josh decides to try flipping a house.  He buys a house for $80,000 and then puts in $50,000 in repairs.  This increased the value of the house by 150%.  How much profit did he make?",
+          "gold": "70000",
+          "pred": "150",
+          "correct": false,
+          "completion_preview": "### 1. ### 150% of the house\n### 150% of the house is 150% of the house's value. \n### 150% of the house's value is 150% of the value of the house. \n### 150% of the value of the house is 150% of the value of the house. \n### 150% of the value of the house. \n### 150% of the value of the house. \n### 150"
+        },
+        {
+          "question": "James decides to run 3 sprints 3 times a week.  He runs 60 meters each sprint.  How many total meters does he run a week?",
+          "gold": "540",
+          "pred": "3000000000000000011693394017757537596498846462126075552961718047686981567240126885002294672331908056173654636918879169281158347255334107572737184384197490118178715031710872630645032305731095636384611701613354061244514496661043791788874762383523840",
+          "correct": false,
+          "completion_preview": "### 1. **Total number of 3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "question": "Every day, Wendi feeds each of her chickens three cups of mixed chicken feed, containing seeds, mealworms and vegetables to help keep them healthy.  She gives the chickens their feed in three separate meals. In the morning, she gives her flock of chickens 15 cups of feed.  In the afternoon, she gives her chickens another 25 cups of feed.  How many cups of feed does she need to give her chickens in the final meal of the day if the size of Wendi's flock is 20 chickens?",
+          "gold": "20",
+          "pred": "150000000000000000584669700887876879824942323106303777648085902384349078362006344250114733616595402808682731845943958464057917362766705378636859219209874505908935751585543631532251615286554781819230585080667703062225724833052189589443738119176192",
+          "correct": false,
+          "completion_preview": "### 1. Wendi's feed is 150000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    }
+  }
+}

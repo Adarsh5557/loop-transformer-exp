@@ -1,0 +1,52 @@
+{
+  "benchmark": "ChilleD/SVAMP",
+  "num_samples": 300,
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "checkpoint": "checkpoints/sft_control",
+  "base_k1": null,
+  "looped_by_k": {
+    "1": {
+      "k": 1,
+      "correct": 129,
+      "total": 300,
+      "accuracy": 0.43,
+      "samples": [
+        {
+          "question": "Winter is almost here and most animals are migrating to warmer countries. There are 41 bird families living near the mountain. If 35 bird families flew away to asia and 62 bird families flew away to africa How many more bird families flew away to africa than those that flew away to asia?",
+          "gold": "27",
+          "pred": "21",
+          "correct": false,
+          "completion_preview": "There were 41 - 35 = <<41-35=6>>6 bird families that flew away to asia.\nThere were 62 - 35 = <<62-35=27>>27 bird families that flew away to africa.\nThere were 27 - 6 = <<27-6=21>>21 more bird families that flew away to africa than those tha"
+        },
+        {
+          "question": "Paige raised 7 goldfish and 12 catfish in the pond but stray cats loved eating them. Now she has 15 left. How many fishes disappeared?",
+          "gold": "4",
+          "pred": "4",
+          "correct": true,
+          "completion_preview": "Paige has 7 + 12 = <<7+12=19>>19 fishes in the pond.\nThe number of fishes that disappeared is 19 - 15 = <<19-15=4>>4 fishes.\n#### 4"
+        },
+        {
+          "question": "Marco and his dad went strawberry picking. Together they collected strawberries that weighed 22 pounds. On the way back Marco ' dad found 30 more pounds of strawberries. Marco's strawberries now weighed 36 pounds. How much did his dad's strawberries weigh now?",
+          "gold": "16",
+          "pred": "11",
+          "correct": false,
+          "completion_preview": "Let x be the weight of Marco's strawberries.\nDad's strawberries = x + 30\n22 = x + 30 + x + 30\n22 = 2x + 60\n2x = 22 - 60\n2x = -38\nx = -19\nDad's strawberries = -19 + 30 = <<-19+30=11>>11\nDad's strawberries now weigh 11 pounds.\n#### 11"
+        },
+        {
+          "question": "Debby bought 200 water bottles and 256 soda bottles when they were on sale. If she drank 312 water bottles and 4 soda bottles a day How many days would the soda bottles last?",
+          "gold": "64",
+          "pred": "82.8",
+          "correct": false,
+          "completion_preview": "Debby bought 200 water bottles and 256 soda bottles when they were on sale. She drank 312 water bottles a day and 4 soda bottles a day. The total number of bottles she drank per day is 312 + 4 = <<312+4=316>>316 bottles.\nThe total number of"
+        },
+        {
+          "question": "There were 106 dollars in Olivia's wallet. After she visited a supermarket and a showroom there were 26 dollars left. If she spent 49 dollars at the showroom How much did she spend at the supermarket?",
+          "gold": "31",
+          "pred": "31",
+          "correct": true,
+          "completion_preview": "After the showroom, Olivia had 106 - 26 = <<106-26=80>>80 dollars left.\nIf she spent 49 dollars at the supermarket, she spent 80 - 49 = <<80-49=31>>31 dollars.\n#### 31"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "config": {
+    "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+    "dataset_name": "openai/gsm8k",
+    "dataset_config": "main",
+    "prelude_layers": 6,
+    "coda_layers": 6,
+    "gate_type": "none",
+    "use_step_embed": false,
+    "max_steps": 16,
+    "k_train": 1,
+    "k_eval": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      8
+    ],
+    "deep_supervision_weighting": "linear",
+    "teacher_kl_weight": 0.1,
+    "bptt_detach_steps": 0,
+    "max_seq_len": 512,
+    "batch_size": 16,
+    "grad_accum_steps": 2,
+    "epochs": 3,
+    "lr": 3e-05,
+    "gate_lr": 0.0003,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.05,
+    "eval_max_samples": 200,
+    "max_new_tokens": 256,
+    "seed": 42,
+    "max_train_samples": null
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "avg_loss": 0.44063814111754424,
+      "per_step_ce": [
+        0.4262152777777778
+      ],
+      "elapsed_sec": 95.1
+    },
+    {
+      "epoch": 2,
+      "avg_loss": 0.31390010291694576,
+      "per_step_ce": [
+        0.29305326021634615
+      ],
+      "elapsed_sec": 174.6
+    },
+    {
+      "epoch": 3,
+      "avg_loss": 0.256913094725619,
+      "per_step_ce": [
+        0.23154442942040598
+      ],
+      "elapsed_sec": 253.8
+    }
+  ]
+}

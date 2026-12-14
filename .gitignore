@@ -8,8 +8,11 @@ __pycache__/
 *.egg-info/
 
 # Large model checkpoints & local outputs
+.cache/
 checkpoints/
 results/*.png
+results_*/*.png
+results_*/**/*.png
 *.pt
 *.safetensors
 *.bin

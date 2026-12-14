@@ -1,0 +1,52 @@
+{
+  "benchmark": "openai/gsm8k (full test)",
+  "num_samples": 1319,
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "checkpoint": "checkpoints/sft_control",
+  "base_k1": null,
+  "looped_by_k": {
+    "1": {
+      "k": 1,
+      "correct": 485,
+      "total": 1319,
+      "accuracy": 0.3677,
+      "samples": [
+        {
+          "question": "Janet\u2019s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?",
+          "gold": "18",
+          "pred": "114",
+          "correct": false,
+          "completion_preview": "First find the total number of muffins baked each day: 16 eggs/day * 4 muffins/egg = <<16*4=64>>64 muffins\nThen subtract the breakfast and friends' baking to find the number of eggs sold each day: 64 muffins - 3 muffins - 4 muffins = <<64-3"
+        },
+        {
+          "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take?",
+          "gold": "3",
+          "pred": "6",
+          "correct": false,
+          "completion_preview": "It takes 2*2=<<2*2=4>>4 bolts of blue fiber.\nIt takes 4/2=<<4/2=2>>2 white bolts of fiber.\nThus, it takes 4+2=<<4+2=6>>6 bolts in total.\n#### 6"
+        },
+        {
+          "question": "Josh decides to try flipping a house.  He buys a house for $80,000 and then puts in $50,000 in repairs.  This increased the value of the house by 150%.  How much profit did he make?",
+          "gold": "70000",
+          "pred": "120000",
+          "correct": false,
+          "completion_preview": "The house increased in value by 150/100*80,000=$<<150/100*80000=120000>>120,000\nSo the house is now worth 80,000+120,000=$<<80000+120000=200000>>200,000\nSo he made a profit of 200,000-80,000=$<<200000-80000=120000>>120,000\n#### 120,000"
+        },
+        {
+          "question": "James decides to run 3 sprints 3 times a week.  He runs 60 meters each sprint.  How many total meters does he run a week?",
+          "gold": "540",
+          "pred": "540",
+          "correct": true,
+          "completion_preview": "He runs 3*3=<<3*3=9>>9 times a week\nSo he runs 9*60=<<9*60=540>>540 meters a week\n#### 540"
+        },
+        {
+          "question": "Every day, Wendi feeds each of her chickens three cups of mixed chicken feed, containing seeds, mealworms and vegetables to help keep them healthy.  She gives the chickens their feed in three separate meals. In the morning, she gives her flock of chickens 15 cups of feed.  In the afternoon, she gives her chickens another 25 cups of feed.  How many cups of feed does she need to give her chickens in the final meal of the day if the size of Wendi's flock is 20 chickens?",
+          "gold": "20",
+          "pred": "40",
+          "correct": false,
+          "completion_preview": "Wendi feeds each chicken 15 cups of feed in the morning and 25 cups of feed in the afternoon for a total of 15+25=<<15+25=40>>40 cups of feed for all of her chickens.\nShe has 20 chickens and she needs to feed them 40 cups of feed for all of"
+        }
+      ]
+    }
+  }
+}

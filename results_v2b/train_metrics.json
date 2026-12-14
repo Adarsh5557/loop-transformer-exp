@@ -1,0 +1,86 @@
+{
+  "config": {
+    "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+    "task": "pointer_chasing",
+    "train_step_counts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "samples_per_step": 3000,
+    "prelude_layers": 6,
+    "coda_layers": 6,
+    "gate_type": "selective",
+    "use_step_embed": true,
+    "max_steps": 16,
+    "k_train": 6,
+    "deep_supervision_weighting": "quadratic",
+    "bptt_detach_steps": 0,
+    "max_seq_len": 256,
+    "batch_size": 32,
+    "grad_accum_steps": 1,
+    "epochs": 4,
+    "lr": 5e-05,
+    "gate_lr": 0.0005,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.05,
+    "seed": 42
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "avg_loss": 1.193,
+      "per_step_ce": [
+        1.1122,
+        1.0812,
+        1.1171,
+        1.1771,
+        1.2083,
+        1.223
+      ],
+      "elapsed_sec": 190.3
+    },
+    {
+      "epoch": 2,
+      "avg_loss": 0.8625,
+      "per_step_ce": [
+        0.8731,
+        0.8612,
+        0.8607,
+        0.8618,
+        0.8624,
+        0.863
+      ],
+      "elapsed_sec": 364.3
+    },
+    {
+      "epoch": 3,
+      "avg_loss": 0.2725,
+      "per_step_ce": [
+        0.4314,
+        0.2819,
+        0.2715,
+        0.27,
+        0.2702,
+        0.27
+      ],
+      "elapsed_sec": 539.8
+    },
+    {
+      "epoch": 4,
+      "avg_loss": 0.0737,
+      "per_step_ce": [
+        0.3023,
+        0.0901,
+        0.0734,
+        0.0703,
+        0.0699,
+        0.0697
+      ],
+      "elapsed_sec": 714.6
+    }
+  ]
+}
